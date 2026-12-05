@@ -1,0 +1,3 @@
+0000000000000000000000000000000000000000 e95a03bbe6fe38ff8b70852b4f0331505a52a58d Rujuta Phaltankar <rujuta@example.com> 1796446967 +0000	commit (initial): Add project scaffold: index.html, style.css, script.js
+e95a03bbe6fe38ff8b70852b4f0331505a52a58d d4425e8fd931febc62580b6350f8de7de5c266dc Rujuta Phaltankar <rujuta@example.com> 1796446967 +0000	commit: Add header, task form, three-column board and sample cards
+d4425e8fd931febc62580b6350f8de7de5c266dc a8105d3dda2f63c64c02402787bcba3046b13ca4 Rujuta Phaltankar <rujuta@example.com> 1796446971 +0000	commit: Add README

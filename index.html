@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Kanban Board</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="app-header">
+    <h1 class="app-title">Taskboard</h1>
+
+    <form class="task-form" id="task-form">
+      <label class="visually-hidden" for="task-input">Task title</label>
+      <input class="task-input" id="task-input" type="text" placeholder="What needs doing?" required>
+
+      <label class="visually-hidden" for="priority-select">Priority</label>
+      <select class="priority-select" id="priority-select">
+        <option value="low">Low</option>
+        <option value="medium" selected>Medium</option>
+        <option value="high">High</option>
+      </select>
+
+      <button class="add-btn" type="submit">Add task</button>
+    </form>
+  </header>
+
+  <main class="board">
+    <section class="column" id="todo">
+      <h2 class="column-title">To Do <span class="task-count">(3)</span></h2>
+      <div class="task-list">
+        <article class="task-card">
+          <h3 class="task-title">Design database schema</h3>
+          <div class="task-meta">
+            <span class="priority priority-high">High</span>
+            <time class="due-date" datetime="2026-12-09">Due 9 Dec</time>
+          </div>
+        </article>
+        <article class="task-card">
+          <h3 class="task-title">Write project README</h3>
+          <div class="task-meta">
+            <span class="priority priority-low">Low</span>
+            <time class="due-date" datetime="2026-12-14">Due 14 Dec</time>
+          </div>
+        </article>
+        <article class="task-card">
+          <h3 class="task-title">Start a new project</h3>
+          <div class="task-meta">
+            <span class="priority priority-medium">Medium</span>
+            <time class="due-date" datetime="2026-12-12">Due 12 Dec</time>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <section class="column" id="in-progress">
+      <h2 class="column-title">In Progress <span class="task-count">(2)</span></h2>
+      <div class="task-list">
+        <article class="task-card">
+          <h3 class="task-title">Build login page</h3>
+          <div class="task-meta">
+            <span class="priority priority-high">High</span>
+            <time class="due-date" datetime="2026-12-08">Due 8 Dec</time>
+          </div>
+        </article>
+        <article class="task-card">
+          <h3 class="task-title">Complete pending project</h3>
+          <div class="task-meta">
+            <span class="priority priority-medium">Medium</span>
+            <time class="due-date" datetime="2026-12-10">Due 10 Dec</time>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <section class="column" id="done">
+      <h2 class="column-title">Done <span class="task-count">(1)</span></h2>
+      <div class="task-list">
+        <article class="task-card">
+          <h3 class="task-title">Set up GitHub repository</h3>
+          <div class="task-meta">
+            <span class="priority priority-low">Low</span>
+            <time class="due-date" datetime="2026-12-04">Due 4 Dec</time>
+          </div>
+        </article>
+        <article class="task-card">
+          <h3 class="task-title">Certification</h3>
+          <div class="task-meta">
+            <span class="priority priority-low">Low</span>
+            <time class="due-date" datetime="2026-12-04">Due 4 Dec</time>
+          </div>
+        </article>
+      </div>
+    </section>
+  </main>
+
+  <script src="script.js"></script>
+</body>
+</html>
