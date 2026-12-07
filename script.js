@@ -31,6 +31,8 @@ function createCard(task) {
   const title = document.createElement("h3");
   title.className = "task-title";
   title.textContent = task.title; // textContent keeps user input safe
+  title.dataset.id = task.id;
+  title.title = "Double-click to edit";
 
   const meta = document.createElement("div");
   meta.className = "task-meta";
@@ -106,6 +108,37 @@ function deleteTask(id) {
   }
 }
 
+function editTaskTitle(titleElement) {
+  const task = tasks.find((t) => t.id === Number(titleElement.dataset.id));
+  if (!task) return;
+
+  const input = document.createElement("input");
+  input.type = "text";
+  input.className = "task-title-input";
+  input.setAttribute("aria-label", "Task title");
+  input.value = task.title;
+
+  const save = () => {
+    const newTitle = input.value.trim();
+    if (newTitle) task.title = newTitle;
+    render();
+  };
+
+  input.addEventListener("keydown", (event) => {
+    if (event.key === "Enter") {
+      input.blur();
+    } else if (event.key === "Escape") {
+      input.removeEventListener("blur", save);
+      render();
+    }
+  });
+  input.addEventListener("blur", save, { once: true });
+
+  titleElement.replaceWith(input);
+  input.focus();
+  input.select();
+}
+
 // ---------- Events ----------
 form.addEventListener("submit", (event) => {
   event.preventDefault();
@@ -118,6 +151,11 @@ form.addEventListener("submit", (event) => {
 });
 
 // One listener for the whole board (event delegation)
+board.addEventListener("dblclick", (event) => {
+  const title = event.target.closest(".task-title");
+  if (title) editTaskTitle(title);
+});
+
 board.addEventListener("click", (event) => {
   const button = event.target.closest("button[data-action]");
   if (!button) return;
