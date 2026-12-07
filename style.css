@@ -180,3 +180,33 @@ body {
   .column { min-height: 12rem; }
   .task-list { min-height: 6rem; }
 }
+
+/* ---------- Card actions ---------- */
+.task-actions {
+  display: flex;
+  gap: 0.4rem;
+  margin-top: 0.7rem;
+  padding-top: 0.6rem;
+  border-top: 1px solid var(--bg);
+}
+
+.action-btn {
+  font: inherit;
+  font-size: 0.78rem;
+  padding: 0.2rem 0.6rem;
+  border-radius: 6px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  color: var(--ink);
+  cursor: pointer;
+}
+.action-btn:hover:not(:disabled) { background: var(--bg); }
+.action-btn:disabled { opacity: 0.35; cursor: not-allowed; }
+.action-btn:focus-visible { outline: 3px solid #7fb0dd; outline-offset: 1px; }
+
+.action-delete {
+  margin-left: auto;
+  color: var(--priority-high);
+  border-color: var(--priority-high-bg);
+}
+.action-delete:hover:not(:disabled) { background: var(--priority-high-bg); }
