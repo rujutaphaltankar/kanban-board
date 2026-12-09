@@ -16,6 +16,8 @@ const form = document.getElementById("task-form");
 const titleInput = document.getElementById("task-input");
 const prioritySelect = document.getElementById("priority-select");
 const board = document.querySelector(".board");
+const searchInput = document.getElementById("task-search");
+let draggedTaskId = null;
 
 // ---------- Rendering ----------
 function capitalise(word) {
@@ -27,6 +29,8 @@ function createCard(task) {
 
   const card = document.createElement("article");
   card.className = "task-card";
+  card.draggable = true;
+  card.dataset.id = task.id;
 
   const title = document.createElement("h3");
   title.className = "task-title";
@@ -80,8 +84,9 @@ function render() {
     list.innerHTML = ""; // clear, then rebuild from data
     columnTasks.forEach((task) => list.append(createCard(task)));
 
-    column.querySelector(".task-count").textContent = `(${columnTasks.length})`;
+    column.querySelector(".task-count").textContent = columnTasks.length;
   });
+  applySearch();
 }
 
 // ---------- Actions (they change data, then re-render) ----------
@@ -165,6 +170,67 @@ board.addEventListener("click", (event) => {
     case "left":   moveTask(id, -1); break;
     case "right":  moveTask(id, +1); break;
     case "delete": deleteTask(id);   break;
+  }
+});
+
+function applySearch() {
+  const query = searchInput.value.trim().toLowerCase();
+  document.querySelectorAll(".task-card").forEach((card) => {
+    const task = tasks.find((item) => item.id === Number(card.dataset.id));
+    const matches = !query || task?.title.toLowerCase().includes(query);
+    card.classList.toggle("is-hidden", !matches);
+  });
+
+  document.querySelectorAll(".column").forEach((column) => {
+    const visibleCards = [...column.querySelectorAll(".task-card")]
+      .filter((card) => !card.classList.contains("is-hidden")).length;
+    column.querySelector(".task-count").textContent = query
+      ? visibleCards
+      : tasks.filter((task) => task.status === column.dataset.status).length;
+  });
+}
+
+searchInput.addEventListener("input", applySearch);
+
+board.addEventListener("dragstart", (event) => {
+  const card = event.target.closest(".task-card");
+  if (!card) return;
+  draggedTaskId = Number(card.dataset.id);
+  card.classList.add("dragging");
+  event.dataTransfer.effectAllowed = "move";
+});
+
+board.addEventListener("dragend", (event) => {
+  const card = event.target.closest(".task-card");
+  if (card) card.classList.remove("dragging");
+  document.querySelectorAll(".column").forEach((column) => column.classList.remove("drag-over"));
+  draggedTaskId = null;
+});
+
+board.addEventListener("dragover", (event) => {
+  const column = event.target.closest(".column");
+  if (!column) return;
+  event.preventDefault();
+  document.querySelectorAll(".column").forEach((item) => item.classList.remove("drag-over"));
+  column.classList.add("drag-over");
+});
+
+board.addEventListener("dragleave", (event) => {
+  const column = event.target.closest(".column");
+  if (column && !column.contains(event.relatedTarget)) {
+    column.classList.remove("drag-over");
+  }
+});
+
+board.addEventListener("drop", (event) => {
+  const column = event.target.closest(".column");
+  if (!column || draggedTaskId === null) return;
+  event.preventDefault();
+
+  const task = tasks.find((item) => item.id === draggedTaskId);
+  if (task) {
+    task.status = column.dataset.status;
+    render();
   }
 });
 
