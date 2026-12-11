@@ -10,84 +10,58 @@
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
-  <div class="app-shell">
-    <header class="app-header">
-      <div class="brand">
-        <span class="brand-mark" aria-hidden="true">
-          <span></span><span></span><span></span>
-        </span>
-        <h1 class="app-title">Taskboard</h1>
-      </div>
+  <header class="app-header">
+    <h1 class="app-title">Taskboard</h1>
 
-      <form class="task-form" id="task-form">
-        <label class="visually-hidden" for="task-input">Task title</label>
-        <input class="task-input" id="task-input" type="text" placeholder="Add a new task..." required>
+    <form class="task-form" id="task-form">
+      <label class="visually-hidden" for="task-input">Task title</label>
+      <input class="task-input" id="task-input" type="text" placeholder="What needs doing?" required>
 
-        <label class="visually-hidden" for="priority-select">Priority</label>
-        <select class="priority-select" id="priority-select" aria-label="Priority">
-          <option value="low">Low</option>
-          <option value="medium" selected>Medium</option>
-          <option value="high">High</option>
-        </select>
+      <label class="visually-hidden" for="priority-select">Priority</label>
+      <select class="priority-select" id="priority-select">
+        <option value="low">Low</option>
+        <option value="medium" selected>Medium</option>
+        <option value="high">High</option>
+      </select>
 
-        <button class="add-btn" type="submit">
-          <span aria-hidden="true">+</span>
-          <span>Add task</span>
-        </button>
-      </form>
-    </header>
+      <button class="add-btn" type="submit">Add task</button>
+    </form>
+  </header>
 
-    <main class="workspace">
-      <div class="board-heading">
-        <div>
-          <p class="eyebrow">My workspace</p>
-          <h2>Website Sprint</h2>
-        </div>
-        <label class="search-box">
-          <svg viewBox="0 0 24 24" aria-hidden="true">
-            <path d="m21 21-4.35-4.35m1.35-5.15a6.5 6.5 0 1 1-13 0 6.5 6.5 0 0 1 13 0Z"/>
-          </svg>
-          <span class="visually-hidden">Search tasks</span>
-          <input id="task-search" type="search" placeholder="Search tasks">
-        </label>
-      </div>
+  <section class="toolbar" aria-label="Board tools">
+    <label class="visually-hidden" for="search-input">Search tasks</label>
+    <input class="search-input" id="search-input" type="search" placeholder="Search tasks by title">
 
-      <div class="board">
-        <section class="column column-todo" data-status="todo">
-          <div class="column-header">
-            <div class="column-heading">
-              <span class="status-dot"></span>
-              <h2 class="column-title">To Do</h2>
-            </div>
-            <span class="task-count">0</span>
-          </div>
-          <div class="task-list"></div>
-        </section>
+    <label class="visually-hidden" for="filter-select">Filter by priority</label>
+    <select class="filter-select" id="filter-select">
+      <option value="all">All priorities</option>
+      <option value="low">Low</option>
+      <option value="medium">Medium</option>
+      <option value="high">High</option>
+    </select>
 
-        <section class="column column-doing" data-status="doing">
-          <div class="column-header">
-            <div class="column-heading">
-              <span class="status-dot"></span>
-              <h2 class="column-title">In Progress</h2>
-            </div>
-            <span class="task-count">0</span>
-          </div>
-          <div class="task-list"></div>
-        </section>
+    <button class="tool-btn" id="import-btn" type="button">Import sample tasks</button>
+    <button class="tool-btn tool-btn-danger" id="clear-btn" type="button">Clear board</button>
 
-        <section class="column column-done" data-status="done">
-          <div class="column-header">
-            <div class="column-heading">
-              <span class="status-dot"></span>
-              <h2 class="column-title">Done</h2>
-            </div>
-            <span class="task-count">0</span>
-          </div>
-          <div class="task-list"></div>
-        </section>
-      </div>
-    </main>
-  </div>
+    <p class="status-message" id="status-message" role="status" aria-live="polite"></p>
+  </section>
+
+  <main class="board">
+    <section class="column" data-status="todo">
+      <h2 class="column-title">To Do <span class="task-count">(0)</span></h2>
+      <div class="task-list"></div>
+    </section>
+
+    <section class="column" data-status="doing">
+      <h2 class="column-title">In Progress <span class="task-count">(0)</span></h2>
+      <div class="task-list"></div>
+    </section>
+
+    <section class="column" data-status="done">
+      <h2 class="column-title">Done <span class="task-count">(0)</span></h2>
+      <div class="task-list"></div>
+    </section>
+  </main>
 
   <script src="script.js"></script>
 </body>
