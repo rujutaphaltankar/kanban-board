@@ -3,7 +3,24 @@
 // change this array, save it, then call render().
 const STATUSES = ["todo", "doing", "done"]; // left-to-right order
 const STORAGE_KEY = "kanban-tasks";
-const API_URL = "https://jsonplaceholder.typicode.com/todos?_limit=5";
+const ENGLISH_SAMPLE_TASKS = [
+  "Review the project proposal",
+  "Update the team documentation",
+  "Prepare for the weekly meeting",
+  "Reply to customer emails",
+  "Organize the design files",
+  "Test the latest release",
+  "Plan the next sprint",
+  "Fix the reported login issue",
+  "Book the meeting room",
+  "Review pull requests",
+  "Update the project roadmap",
+  "Clean up the backlog",
+  "Create presentation slides",
+  "Check the monthly reports",
+  "Schedule a user interview",
+  "Write release notes",
+];
 
 let tasks = loadTasks();
 
@@ -167,18 +184,18 @@ async function importSampleTasks() {
   showStatus("Importing...");
 
   try {
-    const response = await fetch(API_URL);
-    if (!response.ok) {
-      throw new Error(`Server responded with ${response.status}`);
+    const shuffledTasks = [...ENGLISH_SAMPLE_TASKS];
+    for (let i = shuffledTasks.length - 1; i > 0; i -= 1) {
+      const randomIndex = Math.floor(Math.random() * (i + 1));
+      [shuffledTasks[i], shuffledTasks[randomIndex]] =
+        [shuffledTasks[randomIndex], shuffledTasks[i]];
     }
-    const items = await response.json();
 
-    // Convert API items to our task shape
-    const imported = items.map((item, i) => ({
+    const imported = shuffledTasks.slice(0, 5).map((title, i) => ({
       id: Date.now() + i, // unique ids, even for several items at once
-      title: item.title,
-      priority: "medium", // the API has no priority, so use a default
-      status: item.completed ? "done" : "todo",
+      title,
+      priority: "medium",
+      status: i % 4 === 0 ? "done" : "todo",
       due: "",
     }));
 
