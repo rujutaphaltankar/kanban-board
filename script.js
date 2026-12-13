@@ -3,6 +3,7 @@
 // change this array, save it, then call render().
 const STATUSES = ["todo", "doing", "done"]; // left-to-right order
 const STORAGE_KEY = "kanban-tasks";
+const PRIORITIES = ["low", "medium", "high"];
 const ENGLISH_SAMPLE_TASKS = [
   "Review the project proposal",
   "Update the team documentation",
@@ -202,7 +203,9 @@ async function importSampleTasks() {
     const imported = shuffledTasks.slice(0, 5).map((title, i) => ({
       id: Date.now() + i, // unique ids, even for several items at once
       title,
-      priority: "medium",
+      priority: i < PRIORITIES.length
+        ? PRIORITIES[i]
+        : PRIORITIES[Math.floor(Math.random() * PRIORITIES.length)],
       status: i % 4 === 0 ? "done" : "todo",
       due: "",
     }));
