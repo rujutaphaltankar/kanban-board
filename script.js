@@ -206,7 +206,7 @@ async function importSampleTasks() {
       priority: i < PRIORITIES.length
         ? PRIORITIES[i]
         : PRIORITIES[Math.floor(Math.random() * PRIORITIES.length)],
-      status: i % 4 === 0 ? "done" : "todo",
+      status: STATUSES[i % STATUSES.length],
       due: "",
     }));
 
