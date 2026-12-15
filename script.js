@@ -3,7 +3,13 @@
 // change this array, save it, then call render().
 const STATUSES = ["todo", "doing", "done"]; // left-to-right order
 const STORAGE_KEY = "kanban-tasks";
-const API_URL = "https://jsonplaceholder.typicode.com/todos?_limit=5";
+const SAMPLE_TASKS = [
+  { title: "Review the project requirements", priority: "high", status: "todo" },
+  { title: "Create the homepage wireframe", priority: "medium", status: "todo" },
+  { title: "Build the task card component", priority: "high", status: "doing" },
+  { title: "Test navigation and filters", priority: "medium", status: "doing" },
+  { title: "Set up the project repository", priority: "low", status: "done" },
+];
 
 let tasks = loadTasks();
 
@@ -225,18 +231,11 @@ async function importSampleTasks() {
   showStatus("Importing...");
 
   try {
-    const response = await fetch(API_URL);
-    if (!response.ok) {
-      throw new Error(`Server responded with ${response.status}`);
-    }
-    const items = await response.json();
-
-    // Convert API items to our task shape
-    const imported = items.map((item, i) => ({
-      id: Date.now() + i, // unique ids, even for several items at once
+    const imported = SAMPLE_TASKS.map((item, i) => ({
+      id: Date.now() + i,
       title: item.title,
-      priority: "medium", // the API has no priority, so use a default
-      status: item.completed ? "done" : "todo",
+      priority: item.priority,
+      status: item.status,
       due: "",
     }));
 
@@ -246,7 +245,7 @@ async function importSampleTasks() {
     showStatus(`Imported ${imported.length} sample tasks.`);
   } catch (error) {
     console.error("Import failed:", error);
-    showStatus("Couldn't import tasks. Check your internet connection and try again.", true);
+    showStatus("Couldn't import the sample tasks. Please try again.", true);
   } finally {
     importBtn.disabled = false;
     importBtn.textContent = "Import sample tasks";

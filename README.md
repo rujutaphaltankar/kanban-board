@@ -11,7 +11,7 @@ A Kanban board built with plain HTML, CSS and JavaScript (no frameworks, no buil
 - Arrow buttons on every card to move tasks left or right, so keyboard and phone users can move tasks too
 - Delete tasks (with a confirmation) or clear the whole board
 - Tasks are saved in `localStorage` and survive page refreshes
-- Import 5 sample tasks from the JSONPlaceholder API, with a loading state and a friendly error message
+- Import 5 built-in English sample tasks with varied priorities and statuses
 - Live search by title and a filter by priority (these only change the view, never the saved data)
 - Overdue tasks are highlighted in a warning colour until they are moved to Done
 - Progress bar showing the percentage of tasks in Done
