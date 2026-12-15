@@ -4,7 +4,6 @@ A Kanban board built with plain HTML, CSS and JavaScript (no frameworks, no buil
 
 **Live demo:** https://rujutaphaltankar.github.io/kanban-board/
 
-![Taskboard screenshot](screenshot.png)
 
 ## Features
 - Add tasks with a title, priority (Low / Medium / High) and an optional due date
