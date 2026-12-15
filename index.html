@@ -11,13 +11,7 @@
 </head>
 <body>
   <header class="app-header">
-    <div class="brand">
-      <span class="brand-mark" aria-hidden="true"></span>
-      <div>
-        <p class="brand-label">Workspace</p>
-        <h1 class="app-title">Taskboard</h1>
-      </div>
-    </div>
+    <h1 class="app-title">Taskboard</h1>
 
     <form class="task-form" id="task-form">
       <label class="visually-hidden" for="task-input">Task title</label>
@@ -29,6 +23,9 @@
         <option value="medium" selected>Medium</option>
         <option value="high">High</option>
       </select>
+
+      <label class="visually-hidden" for="due-input">Due date (optional)</label>
+      <input class="due-input" id="due-input" type="date">
 
       <button class="add-btn" type="submit">Add task</button>
     </form>
@@ -50,6 +47,17 @@
     <button class="tool-btn tool-btn-danger" id="clear-btn" type="button">Clear board</button>
 
     <p class="status-message" id="status-message" role="status" aria-live="polite"></p>
+
+    <div class="progress">
+      <div class="progress-label">
+        <span>Progress</span>
+        <span id="progress-text">0% done</span>
+      </div>
+      <div class="progress-track" role="progressbar" aria-label="Tasks completed"
+           aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+        <div class="progress-fill" id="progress-fill"></div>
+      </div>
+    </div>
   </section>
 
   <main class="board">

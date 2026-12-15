@@ -3,25 +3,7 @@
 // change this array, save it, then call render().
 const STATUSES = ["todo", "doing", "done"]; // left-to-right order
 const STORAGE_KEY = "kanban-tasks";
-const PRIORITIES = ["low", "medium", "high"];
-const ENGLISH_SAMPLE_TASKS = [
-  "Review the project proposal",
-  "Update the team documentation",
-  "Prepare for the weekly meeting",
-  "Reply to customer emails",
-  "Organize the design files",
-  "Test the latest release",
-  "Plan the next sprint",
-  "Fix the reported login issue",
-  "Book the meeting room",
-  "Review pull requests",
-  "Update the project roadmap",
-  "Clean up the backlog",
-  "Create presentation slides",
-  "Check the monthly reports",
-  "Schedule a user interview",
-  "Write release notes",
-];
+const API_URL = "https://jsonplaceholder.typicode.com/todos?_limit=5";
 
 let tasks = loadTasks();
 
@@ -38,6 +20,10 @@ const filterSelect = document.getElementById("filter-select");
 const importBtn = document.getElementById("import-btn");
 const clearBtn = document.getElementById("clear-btn");
 const statusMessage = document.getElementById("status-message");
+const dueInput = document.getElementById("due-input");
+const progressText = document.getElementById("progress-text");
+const progressFill = document.getElementById("progress-fill");
+const progressTrack = document.querySelector(".progress-track");
 
 // ---------- Storage ----------
 function saveTasks() {
@@ -74,11 +60,40 @@ function createButton(action, label, ariaLabel, id, disabled) {
   return btn;
 }
 
+// Due dates are stored as "YYYY-MM-DD" strings (what <input type="date"> gives us).
+// Anything else (old data, empty) counts as "no due date".
+function isValidDate(value) {
+  return typeof value === "string" && /^\d{4}-\d{2}-\d{2}$/.test(value);
+}
+
+function todayISO() {
+  const now = new Date();
+  const mm = String(now.getMonth() + 1).padStart(2, "0");
+  const dd = String(now.getDate()).padStart(2, "0");
+  return `${now.getFullYear()}-${mm}-${dd}`;
+}
+
+function formatDate(iso) {
+  const [y, m, d] = iso.split("-").map(Number);
+  const date = new Date(y, m - 1, d);
+  const options = { day: "numeric", month: "short" };
+  if (y !== new Date().getFullYear()) options.year = "numeric";
+  return date.toLocaleDateString("en-GB", options);
+}
+
+// Overdue = has a due date in the past and is not finished yet
+function isOverdue(task) {
+  return isValidDate(task.due) && task.due < todayISO() && task.status !== "done";
+}
+
 function createCard(task) {
   const index = STATUSES.indexOf(task.status);
 
   const card = document.createElement("article");
   card.className = "task-card";
+  card.draggable = true;
+  card.dataset.id = task.id;
+  if (isOverdue(task)) card.classList.add("is-overdue");
 
   const title = document.createElement("h3");
   title.className = "task-title";
@@ -93,7 +108,13 @@ function createCard(task) {
 
   const due = document.createElement("span");
   due.className = "due-date";
-  due.textContent = task.due ? `Due ${task.due}` : "No due date";
+  if (!isValidDate(task.due)) {
+    due.textContent = "No due date";
+  } else if (isOverdue(task)) {
+    due.textContent = `⚠ Overdue: ${formatDate(task.due)}`;
+  } else {
+    due.textContent = `Due ${formatDate(task.due)}`;
+  }
 
   meta.append(priority, due);
 
@@ -126,20 +147,23 @@ function render() {
 
     list.innerHTML = ""; // clear, then rebuild from data
     visibleTasks.forEach((task) => list.append(createCard(task)));
-    if (visibleTasks.length === 0) {
-      const empty = document.createElement("p");
-      empty.className = "empty-state";
-      empty.textContent = isFiltering
-        ? "No tasks match your filters"
-        : "Drop a task here";
-      list.append(empty);
-    }
 
     // "(2)" normally, "(1 of 3)" while a filter hides some cards
     column.querySelector(".task-count").textContent = isFiltering
       ? `(${visibleTasks.length} of ${columnTasks.length})`
       : `(${columnTasks.length})`;
   });
+
+  updateProgress();
+}
+
+// Percentage of ALL tasks (ignoring filters) that are in Done
+function updateProgress() {
+  const doneCount = tasks.filter((t) => t.status === "done").length;
+  const percent = tasks.length === 0 ? 0 : Math.round((doneCount / tasks.length) * 100);
+  progressText.textContent = `${percent}% done (${doneCount} of ${tasks.length})`;
+  progressFill.style.width = `${percent}%`;
+  progressTrack.setAttribute("aria-valuenow", percent);
 }
 
 function showStatus(message, isError = false) {
@@ -148,8 +172,8 @@ function showStatus(message, isError = false) {
 }
 
 // ---------- Actions (change data -> save -> render) ----------
-function addTask(title, priority) {
-  tasks.push({ id: Date.now(), title, priority, status: "todo", due: "" });
+function addTask(title, priority, due) {
+  tasks.push({ id: Date.now(), title, priority, status: "todo", due });
   saveTasks();
   render();
 }
@@ -160,6 +184,14 @@ function moveTask(id, direction) {
   const newIndex = STATUSES.indexOf(task.status) + direction;
   if (newIndex < 0 || newIndex >= STATUSES.length) return;
   task.status = STATUSES[newIndex];
+  saveTasks();
+  render();
+}
+
+function setStatus(id, status) {
+  const task = tasks.find((t) => t.id === id);
+  if (!task || task.status === status || !STATUSES.includes(status)) return;
+  task.status = status;
   saveTasks();
   render();
 }
@@ -193,20 +225,18 @@ async function importSampleTasks() {
   showStatus("Importing...");
 
   try {
-    const shuffledTasks = [...ENGLISH_SAMPLE_TASKS];
-    for (let i = shuffledTasks.length - 1; i > 0; i -= 1) {
-      const randomIndex = Math.floor(Math.random() * (i + 1));
-      [shuffledTasks[i], shuffledTasks[randomIndex]] =
-        [shuffledTasks[randomIndex], shuffledTasks[i]];
+    const response = await fetch(API_URL);
+    if (!response.ok) {
+      throw new Error(`Server responded with ${response.status}`);
     }
+    const items = await response.json();
 
-    const imported = shuffledTasks.slice(0, 5).map((title, i) => ({
+    // Convert API items to our task shape
+    const imported = items.map((item, i) => ({
       id: Date.now() + i, // unique ids, even for several items at once
-      title,
-      priority: i < PRIORITIES.length
-        ? PRIORITIES[i]
-        : PRIORITIES[Math.floor(Math.random() * PRIORITIES.length)],
-      status: STATUSES[i % STATUSES.length],
+      title: item.title,
+      priority: "medium", // the API has no priority, so use a default
+      status: item.completed ? "done" : "todo",
       due: "",
     }));
 
@@ -228,7 +258,7 @@ form.addEventListener("submit", (event) => {
   event.preventDefault();
   const title = titleInput.value.trim();
   if (!title) return; // ignore empty titles
-  addTask(title, prioritySelect.value);
+  addTask(title, prioritySelect.value, dueInput.value);
   form.reset();
   prioritySelect.value = "medium";
   titleInput.focus();
@@ -255,6 +285,42 @@ searchInput.addEventListener("input", () => {
 filterSelect.addEventListener("change", () => {
   filters.priority = filterSelect.value;
   render();
+});
+
+// ---------- Drag and drop (mouse/trackpad; phones use the arrow buttons) ----------
+board.addEventListener("dragstart", (event) => {
+  const card = event.target.closest(".task-card");
+  if (!card) return;
+  event.dataTransfer.setData("text/plain", card.dataset.id);
+  event.dataTransfer.effectAllowed = "move";
+  card.classList.add("is-dragging");
+});
+
+board.addEventListener("dragend", () => {
+  document.querySelectorAll(".is-dragging").forEach((el) => el.classList.remove("is-dragging"));
+  document.querySelectorAll(".drag-over").forEach((el) => el.classList.remove("drag-over"));
+});
+
+document.querySelectorAll(".column").forEach((column) => {
+  column.addEventListener("dragover", (event) => {
+    event.preventDefault(); // without this, drop never fires
+    event.dataTransfer.dropEffect = "move";
+    column.classList.add("drag-over");
+  });
+
+  column.addEventListener("dragleave", (event) => {
+    // dragleave also fires when moving over child elements; ignore those
+    if (!column.contains(event.relatedTarget)) {
+      column.classList.remove("drag-over");
+    }
+  });
+
+  column.addEventListener("drop", (event) => {
+    event.preventDefault();
+    column.classList.remove("drag-over");
+    const id = Number(event.dataTransfer.getData("text/plain"));
+    setStatus(id, column.dataset.status);
+  });
 });
 
 importBtn.addEventListener("click", importSampleTasks);
