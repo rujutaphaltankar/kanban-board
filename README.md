@@ -2,7 +2,7 @@
 
 A Kanban board built with plain HTML, CSS and JavaScript (no frameworks, no build step). Plan tasks across **To Do**, **In Progress** and **Done**, drag them between columns, and keep everything saved in your browser.
 
-**Live demo:** https://github.com/rujutaphaltankar/kanban-board
+**Live demo:** https://rujutaphaltankar.github.io/kanban-board/
 
 
 ## Features
