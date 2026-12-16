@@ -153,6 +153,12 @@ function render() {
 
     list.innerHTML = ""; // clear, then rebuild from data
     visibleTasks.forEach((task) => list.append(createCard(task)));
+    if (visibleTasks.length === 0) {
+      const empty = document.createElement("div");
+      empty.className = "empty-state";
+      empty.textContent = isFiltering ? "No matching tasks" : "Drop a task here";
+      list.append(empty);
+    }
 
     // "(2)" normally, "(1 of 3)" while a filter hides some cards
     column.querySelector(".task-count").textContent = isFiltering

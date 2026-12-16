@@ -11,7 +11,13 @@
 </head>
 <body>
   <header class="app-header">
-    <h1 class="app-title">Taskboard</h1>
+    <div class="brand">
+      <span class="brand-mark" aria-hidden="true">K</span>
+      <div>
+        <p class="eyebrow">Workspace</p>
+        <h1 class="app-title">Taskboard</h1>
+      </div>
+    </div>
 
     <form class="task-form" id="task-form">
       <label class="visually-hidden" for="task-input">Task title</label>
@@ -32,19 +38,21 @@
   </header>
 
   <section class="toolbar" aria-label="Board tools">
-    <label class="visually-hidden" for="search-input">Search tasks</label>
-    <input class="search-input" id="search-input" type="search" placeholder="Search tasks by title">
+    <div class="toolbar-main">
+      <label class="visually-hidden" for="search-input">Search tasks</label>
+      <input class="search-input" id="search-input" type="search" placeholder="Search tasks">
 
-    <label class="visually-hidden" for="filter-select">Filter by priority</label>
-    <select class="filter-select" id="filter-select">
-      <option value="all">All priorities</option>
-      <option value="low">Low</option>
-      <option value="medium">Medium</option>
-      <option value="high">High</option>
-    </select>
+      <label class="visually-hidden" for="filter-select">Filter by priority</label>
+      <select class="filter-select" id="filter-select">
+        <option value="all">All priorities</option>
+        <option value="low">Low</option>
+        <option value="medium">Medium</option>
+        <option value="high">High</option>
+      </select>
 
-    <button class="tool-btn" id="import-btn" type="button">Import sample tasks</button>
-    <button class="tool-btn tool-btn-danger" id="clear-btn" type="button">Clear board</button>
+      <button class="tool-btn" id="import-btn" type="button">Import sample</button>
+      <button class="tool-btn tool-btn-danger" id="clear-btn" type="button">Clear board</button>
+    </div>
 
     <p class="status-message" id="status-message" role="status" aria-live="polite"></p>
 
